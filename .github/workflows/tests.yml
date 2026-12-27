@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Interval
+        run: ./tests/test_interval.sh
+      - name: Configuration
+        run: ./tests/test_config.sh
+      - name: Login mode
+        run: ./tests/test_login.sh
+      - name: Update run
+        run: ./tests/test_update.sh
+      - name: Installer
+        run: ./tests/test_install.sh
