@@ -1,9 +1,12 @@
 # Login Updater
 
-Offers `sudo apt update && sudo apt upgrade` in a terminal when you log in, at
-most once a day. If you use snaps (for example from the Ubuntu App Center), it
-offers their updates too. You enter your password and confirm the upgrades
-yourself.
+Offers system updates in a terminal when you log in, at most once a day:
+
+- **`apt` packages** with `sudo apt update && sudo apt upgrade`
+- **Snaps**, for example apps from the Ubuntu App Center, with
+  `sudo snap refresh`
+
+You enter your password and confirm the upgrades yourself.
 
 For Ubuntu and other `apt`-based desktops. Needs only Bash and standard system
 tools.
