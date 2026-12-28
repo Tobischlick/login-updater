@@ -22,5 +22,7 @@ jobs:
         run: ./tests/test_login.sh
       - name: Update run
         run: ./tests/test_update.sh
+      - name: Snap updates
+        run: ./tests/test_snap.sh
       - name: Installer
         run: ./tests/test_install.sh

@@ -1,7 +1,9 @@
 # Login Updater
 
 Offers `sudo apt update && sudo apt upgrade` in a terminal when you log in, at
-most once a day. You enter your password and confirm the upgrade yourself.
+most once a day. If you use snaps (for example from the Ubuntu App Center), it
+offers their updates too. You enter your password and confirm the upgrades
+yourself.
 
 For Ubuntu and other `apt`-based desktops. Needs only Bash and standard system
 tools.
@@ -11,11 +13,16 @@ tools.
 1. At login, an autostart file runs `src/update.sh`.
 2. If the last successful run was today, it stops there and no window opens.
 3. Otherwise it waits for the network and opens a terminal with the update.
-4. After a successful run it saves the date and logs the changed packages.
+4. After the `apt` upgrade it lists available snap updates and asks before
+   installing them. Without `snap`, this step is skipped.
+5. After a successful run it saves the date and logs the changed packages.
 
 If you close the window, answer "n" or an error occurs, the run does not count
 and the update is offered again at the next login. Don't close the window while
 packages are being installed.
+
+Snaps also update themselves in the background, but usually not while the app
+is open. Close your apps before you confirm, so none of them is held back.
 
 Your password is never stored, and no `sudo` rules are changed.
 
@@ -69,8 +76,8 @@ Delete `last_run` to be offered an update at the next login again.
 
 ## Tests
 
-The tests use fake versions of `sudo`, `apt` and the terminal, so they never
-change your system.
+The tests use fake versions of `sudo`, `apt`, `snap` and the terminal, so
+they never change your system.
 
 ```bash
 for test in tests/test_*.sh; do "$test" || break; done

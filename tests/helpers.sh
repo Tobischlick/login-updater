@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sourced by every test: a throwaway home folder and fake system commands, so
-# no test can reach the real sudo, apt or terminal.
+# no test can reach the real sudo, apt, snap or terminal.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TEST_HOME=$(mktemp -d)
@@ -30,8 +30,16 @@ fake() {
     fake nm-online 'exit 0'
     fake xdg-terminal-exec 'printf "%s\n" "$@" > "$TEST_HOME/terminal_call"'
     fake dpkg-query 'cat "$TEST_HOME/packages"'
+    fake snap 'case "$*" in
+        list) cat "$TEST_HOME/snaps" ;;
+        "refresh --list") cat "$TEST_HOME/snap_updates" ;;
+        *) echo "$*" >> "$TEST_HOME/snap_calls"; cp "$TEST_HOME/snaps_new" "$TEST_HOME/snaps" ;;
+    esac'
 }
 echo "ii  demo 1.0" > "$TEST_HOME/packages"
+printf 'Name Version Rev\nbrowser 1.0 10\n' > "$TEST_HOME/snaps"
+printf 'Name Version Rev\nbrowser 1.0 11\n' > "$TEST_HOME/snaps_new"
+: > "$TEST_HOME/snap_updates"
 
 pass() { echo "✅ Passed: $1"; }
 fail() { echo "❌ Failed: $1"; exit 1; }

@@ -83,6 +83,11 @@ open_terminal() {
 list_packages() {
     dpkg-query -W -f='${db:Status-Abbrev} ${binary:Package} ${Version}\n' |
         awk '$1 == "ii" { print $2, $3 }'
+
+    # With the revision, since a snap can change without a new version number
+    if command -v snap &>/dev/null; then
+        snap list 2>/dev/null | awk 'NR > 1 { print "snap:" $1, $2 "(" $3 ")" }'
+    fi
 }
 
 # Prints one line per package that is new or has another version than before
@@ -94,11 +99,28 @@ describe_changes() {
     ' <(echo "$1") <(echo "$2")
 }
 
+update_snaps() {
+    local updates answer
+
+    command -v snap &>/dev/null || return 0
+
+    echo "🔍 Checking for snap updates..."
+    updates=$(snap refresh --list) || return 1
+    [[ -n "$updates" ]] || return 0
+
+    echo "$updates"
+    # snap refresh doesn't ask for confirmation itself
+    read -r -p "Update these snaps? [Y/n] " answer || return 1
+    [[ -z "$answer" || "$answer" == [Yy]* ]] || return 1
+
+    sudo snap refresh
+}
+
 run_update() {
     local before after changes status
 
     before=$(list_packages)
-    sudo apt update && sudo apt upgrade
+    sudo apt update && sudo apt upgrade && update_snaps
     status=$?
     after=$(list_packages)
     changes=$(describe_changes "$before" "$after")
